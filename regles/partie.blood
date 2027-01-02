@@ -134,7 +134,7 @@ pub fn restart(mut g: Game) {
     g.unlock = 0.0
     for i in 0..g.towers.len() {
         let t = g.towers[i]
-        g.blocked[t.cy * N + t.cx] = B_LIBRE
+        g.blocked[t.cy * N + t.cx] = if t.bord { B_BORD } else { B_LIBRE }
     }
     g.towers.clear()
     g.zombies.clear()

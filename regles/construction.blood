@@ -10,7 +10,8 @@ pub fn tower_at(g: Game, cx: u64, cy: u64) -> i64 {
 }
 
 pub fn can_build(g: Game, kind: u64, c: u64) -> bool {
-    if g.blocked[c] != B_LIBRE { return false }
+    // La palissade seule se pose contre un batiment (B_BORD) : c'est ce qui lui permet de fermer un passage.
+    if g.blocked[c] != B_LIBRE && !(kind == T_PALISSADE && g.blocked[c] == B_BORD) { return false }
     if g.bridge[c] == 1u8 && !t_low(kind) { return false }
     if g.tide - g.hc[c] > 0.02 { return false }
     if !t_low(kind) && g.hc[c] < HIGH + 0.1 { return false }
@@ -56,18 +57,19 @@ pub fn try_build(mut g: Game, kind: u64, c: u64) -> bool {
         say(mut g, why_not(g, kind, c))
         return false
     }
+    let was = g.blocked[c]
     if t_low(kind) {
         g.blocked[c] = B_PIEGE
     } else {
         g.blocked[c] = B_TOUR
         if !island_ok(g) {
-            g.blocked[c] = B_LIBRE
+            g.blocked[c] = was
             say(mut g, "Impossible : il faut laisser un passage vers l'abbaye")
             return false
         }
     }
     g.coins = g.coins - price(g, kind)
-    g.towers.push(Tower { kind, cx: c % N, cy: c / N })
+    g.towers.push(Tower { kind, cx: c % N, cy: c / N, bord: was == B_BORD })
     sfx(mut g, 5u64)
     if g.phase == PH_BUILD { preview(mut g) } else { flow(mut g) }
     burst(mut g, (c % N).to_f32() + 0.5, (c / N).to_f32() + 0.5, g.hc[c] + 0.3, 10u64, 0.55, 0.5, 0.4, 0.35)
@@ -107,7 +109,7 @@ pub fn sell(mut g: Game, i: u64) {
     let refund = t_paid(t) * SELL_NUM / SELL_DEN
     g.coins = g.coins + refund
     sfx(mut g, 6u64)
-    g.blocked[t.cy * N + t.cx] = B_LIBRE
+    g.blocked[t.cy * N + t.cx] = if t.bord { B_BORD } else { B_LIBRE }
     let last = g.towers.len() - 1u64
     g.towers[i] = g.towers[last]
     g.towers.truncate(last)

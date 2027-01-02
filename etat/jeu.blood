@@ -45,7 +45,7 @@ pub const Z_GONE: u64 = 4u64
     burn: f32 = 0.0, burnd: f32 = 0.0, root: f32 = 0.0,
 }
 
-@derive(Copy) pub struct Tower { kind: u64, cx: u64, cy: u64, cd: f32 = 0.0, aim: f32 = 0.0, anim: f32 = 0.0, bx: f32 = 0.0, by: f32 = 0.0, bz: f32 = 0.0, lvl: u64 = 0u64 }
+@derive(Copy) pub struct Tower { kind: u64, cx: u64, cy: u64, bord: bool = false, cd: f32 = 0.0, aim: f32 = 0.0, anim: f32 = 0.0, bx: f32 = 0.0, by: f32 = 0.0, bz: f32 = 0.0, lvl: u64 = 0u64 }
 @derive(Copy) pub struct Shot { kind: u64, sx: f32, sy: f32, sz: f32, tx: f32, ty: f32, tz: f32, t: f32, dur: f32, dmg: f32, rad: f32 = 2.0 }
 @derive(Copy) pub struct Part { x: f32, y: f32, z: f32, vx: f32, vy: f32, vz: f32, life: f32, max: f32, size: f32, r: f32, g: f32, b: f32 }
 @derive(Copy) pub struct Ring { x: f32, y: f32, t: f32, max: f32, rad: f32 }

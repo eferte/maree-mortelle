@@ -595,8 +595,9 @@ test "mesure palissade" {
                 let at = N * N
                 for j in 0..cand.len() {
                     let c = cand[j]
-                    if g.blocked[c] == B_LIBRE && on[c] == 1u8 {
+                    if (g.blocked[c] == B_LIBRE || g.blocked[c] == B_BORD) && on[c] == 1u8 {
                         let dc = g.dist[c]
+                        let was = g.blocked[c]
                         g.blocked[c] = B_TOUR
                         if island_ok(g) {
                             flow(mut g)
@@ -607,7 +608,7 @@ test "mesure palissade" {
                                 at = c
                             }
                         }
-                        g.blocked[c] = B_LIBRE
+                        g.blocked[c] = was
                         flow(mut g)
                     }
                 }

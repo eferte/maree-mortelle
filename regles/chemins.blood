@@ -158,9 +158,10 @@ pub fn ghost_tick(mut g: Game) {
     g.ghost_bad = false
     if want >= 0i64 {
         let c = want.to_u64()
+        let was = g.blocked[c]
         g.blocked[c] = B_TOUR
         if island_ok(g) { preview(mut g) } else { g.ghost_bad = true }
-        g.blocked[c] = B_LIBRE
+        g.blocked[c] = was
         if g.ghost_bad { preview(mut g) } else { flow(mut g) }
     } else {
         preview(mut g)

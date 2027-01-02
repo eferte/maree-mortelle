@@ -408,6 +408,18 @@ test "palissade" {
         assert before > 0u64
         g.sc = scenario(MODE_STRATEGIE)
         assert crowd_n(g, g.towers[0u64].cx, g.towers[0u64].cy) == 0u64
+        // Seule la palissade se pose contre un batiment ; vendue, la case redevient une bordure.
+        g.sc = scenario(MODE_SURVIE)
+        let bord = N * N
+        for c in 0..(N * N) {
+            if bord == N * N && g.blocked[c] == B_BORD && can_build(g, T_PALISSADE, c) {
+                assert !can_build(g, T_ARBALETE, c)
+                if try_build(mut g, T_PALISSADE, c) { bord = c }
+            }
+        }
+        assert bord < N * N && g.towers[g.towers.len() - 1u64].bord
+        sell(mut g, g.towers.len() - 1u64)
+        assert g.blocked[bord] == B_BORD
         // Interdite en mission.
         g.sc = mission(0u64)
         assert !arm_allowed(g, T_PALISSADE) && arm_allowed(g, T_ARBALETE)
