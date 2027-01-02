@@ -62,12 +62,12 @@ pub fn next_locked(g: Game) -> u64 {
     SCENES
 }
 
-// Fichier de progression : deux octets de marque, terrains sur 4 octets, missions sur 4, un octet de controle.
+// Fichier de progression : deux octets de marque, terrains sur 4 octets, missions sur 4, un octet de controle (marque 77 80).
 // L'ancien fichier (marque 77 78, missions sur 2 octets) se lit encore.
 pub fn save_sum(open: u64, done: u64) -> u8 { ((open * 73u64 + done * 29u64 + 41u64) % 251u64).to_u8() }
 
 pub fn save_bytes(open: u64, done: u64) -> Vec<u8> {
-    [77u8, 79u8, (open & 255u64).to_u8(), ((open >> 8u64) & 255u64).to_u8(), ((open >> 16u64) & 255u64).to_u8(), ((open >> 24u64) & 255u64).to_u8(),
+    [77u8, 80u8, (open & 255u64).to_u8(), ((open >> 8u64) & 255u64).to_u8(), ((open >> 16u64) & 255u64).to_u8(), ((open >> 24u64) & 255u64).to_u8(),
      (done & 255u64).to_u8(), ((done >> 8u64) & 255u64).to_u8(), ((done >> 16u64) & 255u64).to_u8(), ((done >> 24u64) & 255u64).to_u8(), save_sum(open, done)]
 }
 
@@ -80,15 +80,16 @@ fn save_old(n: u64) -> Vec<u8> {
 
 // Rend (terrains, missions). Un fichier absent, abime ou inconnu donne le seul premier terrain.
 pub fn save_read(b: Vec<u8>) -> (u64, u64) {
-    if b.len() == 11u64 && b[0u64] == 77u8 && b[1u64] == 79u8 {
+    // Marque 80 : rangs d'aujourd'hui. Marque 79 : trente missions, avant l'insertion des deux missions a palissade.
+    if b.len() == 11u64 && b[0u64] == 77u8 && (b[1u64] == 80u8 || b[1u64] == 79u8) {
         let open = b[2u64].to_u64() | (b[3u64].to_u64() << 8u64) | (b[4u64].to_u64() << 16u64) | (b[5u64].to_u64() << 24u64)
         let done = b[6u64].to_u64() | (b[7u64].to_u64() << 8u64) | (b[8u64].to_u64() << 16u64) | (b[9u64].to_u64() << 24u64)
-        if b[10u64] == save_sum(open, done) { return (open | 1u64, done) }
+        if b[10u64] == save_sum(open, done) { return (open | 1u64, if b[1u64] == 80u8 { done } else { done_new(done) }) }
     }
     if b.len() == 9u64 && b[0u64] == 77u8 && b[1u64] == 78u8 {
         let open = b[2u64].to_u64() | (b[3u64].to_u64() << 8u64) | (b[4u64].to_u64() << 16u64) | (b[5u64].to_u64() << 24u64)
         let done = b[6u64].to_u64() | (b[7u64].to_u64() << 8u64)
-        if b[8u64] == save_sum(open, done) { return (open | 1u64, done) }
+        if b[8u64] == save_sum(open, done) { return (open | 1u64, done_new(done)) }
     }
     for n in 2..10u64 {
         if b == save_old(n) { return ((1u64 << n) - 1u64, 0u64) }
@@ -100,7 +101,7 @@ pub fn save_read(b: Vec<u8>) -> (u64, u64) {
 
 pub fn mission_done(g: Game, i: u64) -> bool { (g.done_mask >> i) & 1u64 == 1u64 }
 // Une mission se joue quand la precedente est reussie.
-pub fn mission_open(g: Game, i: u64) -> bool { i < MISSIONS && (g.bench || i == 0u64 || mission_done(g, i - 1u64)) }
+pub fn mission_open(g: Game, i: u64) -> bool { i < MISSIONS && (g.bench || i == 0u64 || mission_done(g, i) || mission_done(g, i - 1u64)) }
 
 // Mission reussie : on la retient, et son terrain s'ouvre pour tous les modes.
 pub fn mission_won(mut g: Game) {

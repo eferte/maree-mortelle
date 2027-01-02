@@ -67,6 +67,7 @@ pub struct Game {
     lit_rot: u64 = 99u64
     decor: Vec<Decor> = []
     blocked: Vec<u8> = []
+    murable: Vec<u8> = []     // 1 : bordure d'une maison, ou la palissade peut s'adosser
     dist: Vec<u32> = []
     landings: Vec<u64> = []
     linked: Vec<bool> = []   // debarquements relies a l'abbaye par la terre ferme, sans aucune tour

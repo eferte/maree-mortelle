@@ -11,10 +11,25 @@ pub fn tower_at(g: Game, cx: u64, cy: u64) -> i64 {
 
 pub fn can_build(g: Game, kind: u64, c: u64) -> bool {
     // La palissade seule se pose contre un batiment (B_BORD) : c'est ce qui lui permet de fermer un passage.
-    if g.blocked[c] != B_LIBRE && !(kind == T_PALISSADE && g.blocked[c] == B_BORD) { return false }
+    if g.blocked[c] != B_LIBRE && !(kind == T_PALISSADE && wall_side(g, c)) { return false }
     if g.bridge[c] == 1u8 && !t_low(kind) { return false }
     if g.tide - g.hc[c] > 0.02 { return false }
     if !t_low(kind) && g.hc[c] < HIGH + 0.1 { return false }
+    true
+}
+
+// Bordure d'une maison ou la palissade peut s'adosser : ni le seuil du batiment a defendre, ni les abords d'une epave
+// ou d'un point d'accostage.
+pub fn wall_side(g: Game, c: u64) -> bool {
+    if g.blocked[c] != B_BORD || c >= g.murable.len() || g.murable[c] == 0u8 || is_goal(g, c) { return false }
+    let x = (c % N).to_f32() + 0.5
+    let y = (c / N).to_f32() + 0.5
+    for i in 0..g.wrecks.len() {
+        if std.f32.hypot((g.wrecks[i] % N).to_f32() + 0.5 - x, (g.wrecks[i] / N).to_f32() + 0.5 - y) < 2.6 { return false }
+    }
+    for i in 0..g.landings.len() {
+        if std.f32.hypot((g.landings[i] % N).to_f32() + 0.5 - x, (g.landings[i] / N).to_f32() + 0.5 - y) < 2.1 { return false }
+    }
     true
 }
 
@@ -45,7 +60,7 @@ pub fn try_build(mut g: Game, kind: u64, c: u64) -> bool {
         say(mut g, "${t_name(kind)} : se débloque à la marée ${t_unlock(kind) + 1u64}")
         return false
     }
-    if g.sc.max_towers > 0u64 && g.towers.len() >= g.sc.max_towers {
+    if kind != T_PALISSADE && g.sc.max_towers > 0u64 && armed(g) >= g.sc.max_towers {
         say(mut g, "Cette mission limite la défense à ${g.sc.max_towers} tours et pièges")
         return false
     }

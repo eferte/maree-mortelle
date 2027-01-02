@@ -150,6 +150,7 @@ pub fn load_map(mut g: Game, b: [u8]) -> bool {
     }
     g.top = g.hv[28u64 * NV + 28u64]
     g.blocked = Vec.filled<u8>(N * N, B_LIBRE)
+    g.murable = Vec.filled<u8>(N * N, 0u8)
     g.bridge = Vec.filled<u8>(N * N, 0u8)
     g.dist = Vec.filled<u32>(N * N * Z_KINDS, INF)
     let n = u16_at(b, at)
@@ -194,7 +195,10 @@ pub fn load_map(mut g: Game, b: [u8]) -> bool {
                 for cy in 0..N {
                     for cx in 0..N {
                         let c = cy * N + cx
-                        if std.f32.abs(cx.to_f32() + 0.5 - x) < half && std.f32.abs(cy.to_f32() + 0.5 - y) < half && g.blocked[c] == B_LIBRE { g.blocked[c] = B_BORD }
+                        if std.f32.abs(cx.to_f32() + 0.5 - x) < half && std.f32.abs(cy.to_f32() + 0.5 - y) < half {
+                            g.murable[c] = 1u8
+                            if g.blocked[c] == B_LIBRE { g.blocked[c] = B_BORD }
+                        }
                     }
                 }
             }

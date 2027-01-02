@@ -2,7 +2,23 @@
 // Equilibrage : modifier ici, puis mesurer avec le robot (blood test -k "mesure missions" --release --timeout=6000).
 namespace zombies
 
-pub const MISSIONS: u64 = 30u64
+pub const MISSIONS: u64 = 32u64
+// Deux missions a palissade ont ete inserees apres coup a ces rangs (0 = premiere) : les trente autres gardent leur
+// ancien numero dans mission_base, et une progression d'avant se relit avec mission_new.
+pub const MISSION_WALL_A: u64 = 11u64
+pub const MISSION_WALL_B: u64 = 22u64
+pub const MISSIONS_OLD: u64 = 30u64
+
+// Nouveau rang d'une mission d'avant l'insertion.
+pub fn mission_new(j: u64) -> u64 { j + (if j >= MISSION_WALL_A { 1u64 } else { 0u64 }) + (if j + 1u64 >= MISSION_WALL_B { 1u64 } else { 0u64 }) }
+// Ancien rang de la mission i (qui n'est pas l'une des deux inserees).
+pub fn mission_old(i: u64) -> u64 { i - (if i > MISSION_WALL_A { 1u64 } else { 0u64 }) - (if i > MISSION_WALL_B { 1u64 } else { 0u64 }) }
+// Masque de missions reussies d'avant l'insertion, traduit dans les rangs d'aujourd'hui.
+pub fn done_new(old: u64) -> u64 {
+    let m = 0u64
+    for j in 0..MISSIONS_OLD { if (old >> j) & 1u64 == 1u64 { m = m | (1u64 << mission_new(j)) } }
+    m
+}
 pub const MISSION_WAVES: u64 = 10u64
 
 // Masque d'armes a partir d'une liste.
@@ -14,7 +30,10 @@ pub fn arms_of(ks: Vec<u64>) -> u64 {
 
 pub fn mission(i: u64) -> Scenario {
     let b = Scenario { waves: MISSION_WAVES, mission: i.to_i64(), scene: 0i64, walls: false }
-    match i {
+    // Les deux missions a palissade : des noyes presses ou des tours comptees, que seul un trajet rallonge par des murs laisse le temps de battre.
+    if i == MISSION_WALL_A { return Scenario { scene: 5i64, walls: true, speed_pct: 120u64, max_towers: 7u64, all_arms: true, coins: 2300u64, start: 6u64, ..b } }
+    if i == MISSION_WALL_B { return Scenario { scene: 4i64, walls: true, max_towers: 8u64, all_arms: true, coins: 3300u64, start: 7u64, ..b } }
+    match mission_old(i) {
         0u64 => Scenario { scene: 0i64, ..b },
         1u64 => Scenario { scene: 1i64, max_towers: 10u64, coins: 660u64, arms: arms_of([T_ARBALETE, T_BOMBARDE, T_SALIERE, T_CLOCHE, T_PHARE, T_HERSE]), all_arms: true, ..b },
         2u64 => Scenario { scene: 2i64, arms: arms_of([T_BOMBARDE, T_SALIERE, T_CLOCHE, T_PHARE, T_HERSE]), all_arms: true, coins: 760u64, ..b },

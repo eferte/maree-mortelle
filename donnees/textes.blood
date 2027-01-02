@@ -3,7 +3,7 @@ namespace zombies
 
 pub fn mode_name(m: u64) -> str { if m == MODE_STRATEGIE { "Stratégie" } else if m == MODE_MISSION { "Mission" } else { "Survie" } }
 pub fn mode_help(m: u64) -> str {
-    if m == MODE_MISSION { return "Trente missions. Chacune impose son terrain et ses conditions." }
+    if m == MODE_MISSION { return "Trente-deux missions. Chacune impose son terrain et ses conditions." }
     if m == MODE_STRATEGIE { "Le coefficient change à chaque marée. Un zombie noyé rapporte le double." }
     else { "La mer descend un peu plus bas à chaque marée. Tiens le plus longtemps possible." }
 }
@@ -14,7 +14,9 @@ pub fn mode_help2(m: u64) -> str {
 }
 
 pub fn mission_name(i: u64) -> str {
-    match i {
+    if i == MISSION_WALL_A { return "Le labyrinthe" }
+    if i == MISSION_WALL_B { return "Les remparts" }
+    match mission_old(i) {
         0u64 => "Premières marées", 1u64 => "Dix bras", 2u64 => "Sans arbalète", 3u64 => "Mortes-eaux, vives-eaux", 4u64 => "La mer pour alliée",
         5u64 => "Huit tours", 6u64 => "Le feu", 7u64 => "Chantier fragile", 8u64 => "Artillerie", 9u64 => "Bourse plate",
         10u64 => "Grand coefficient", 11u64 => "Un trait, un noyé", 12u64 => "Dix tours", 13u64 => "La horde", 14u64 => "La marée du siècle",
@@ -30,6 +32,7 @@ pub fn mission_rules(sc: Scenario) -> Vec<str> {
     out.push("Marées ${sc.start + 1u64} à ${sc.start + sc.waves} · ${sc.coins} écus")
     if sc.cycle { out.push("Coefficients variables") }
     if sc.max_towers > 0u64 { out.push("${sc.max_towers} tours et pièges au plus") }
+    if sc.walls && sc.mission >= 0i64 { out.push(if sc.max_towers > 0u64 { "Palissades en plus, à volonté" } else { "Palissades permises" }) }
     if sc.hp != ABBEY_HP { out.push(if sc.hp == 1i64 { "1 point de vie" } else { "${sc.hp} points de vie" }) }
     if sc.garnison { out.push("Règles du mode Stratégie") }
     if sc.range_pct != 100u64 { out.push("Brume : portées à ${sc.range_pct} %") }

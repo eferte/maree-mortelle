@@ -205,6 +205,15 @@ test "progression" {
     // Ancien fichier a missions sur 2 octets.
     let (oa, da) = save_read([77u8, 78u8, 7u8, 0u8, 0u8, 0u8, 5u8, 0u8, save_sum(7u64, 5u64)])
     assert oa == 7u64 && da == 5u64
+    // Rangs d'avant l'insertion des deux missions a palissade : 10 reste 10, 11 devient 12, 21 devient 23, 29 devient 31.
+    assert mission_new(10u64) == 10u64 && mission_new(11u64) == 12u64 && mission_new(20u64) == 21u64 && mission_new(21u64) == 23u64 && mission_new(29u64) == 31u64
+    for i in 0..MISSIONS { if i != MISSION_WALL_A && i != MISSION_WALL_B { assert mission_new(mission_old(i)) == i } }
+    let vieux = save_bytes(1u64, (1u64 << 11u64) | (1u64 << 21u64) | 1u64)
+    vieux[1u64] = 79u8
+    let (_, dv) = save_read(vieux)
+    assert dv == (1u64 << 12u64) | (1u64 << 23u64) | 1u64
+    assert mission(MISSION_WALL_A).walls && mission(MISSION_WALL_B).walls && !mission(12u64).walls
+    assert mission(31u64).waves == 15u64 && mission(12u64).mission == 12i64
     let (o0, d0) = save_read([])
     assert o0 == 1u64 && d0 == 0u64
     let (o1, _) = save_read([51u8])
