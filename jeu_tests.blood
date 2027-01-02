@@ -200,6 +200,11 @@ fn run_tower(mut g: Game, secs: f32) {
 test "progression" {
     let (o, d) = save_read(save_bytes(0b1000101u64, 0b101u64))
     assert o == 0b1000101u64 && d == 0b101u64
+    let (ob, db) = save_read(save_bytes(0xFFFu64, 0x3FFFFFFFu64))
+    assert ob == 0xFFFu64 && db == 0x3FFFFFFFu64
+    // Ancien fichier a missions sur 2 octets.
+    let (oa, da) = save_read([77u8, 78u8, 7u8, 0u8, 0u8, 0u8, 5u8, 0u8, save_sum(7u64, 5u64)])
+    assert oa == 7u64 && da == 5u64
     let (o0, d0) = save_read([])
     assert o0 == 1u64 && d0 == 0u64
     let (o1, _) = save_read([51u8])

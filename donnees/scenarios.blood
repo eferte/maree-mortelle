@@ -19,6 +19,13 @@ pub const ARMS_ALL: u64 = 65535u64 // masque : toutes les armes
     all_arms: bool = false    // vrai : les armes permises sont disponibles des la premiere maree
     max_towers: u64 = 0u64    // nombre maximal de tours et pieges poses ; 0 : sans limite
     garnison: bool = false    // vrai : regles de garnison (tours serrees affaiblies, longues portees raccourcies, un seul reliquaire, noyade double)
+    no_up: bool = false       // vrai : aucune amelioration
+    no_bounty: bool = false   // vrai : un noye abattu ne rapporte rien, un noye emporte par la mer rapporte DROWN_MULT fois sa prime
+    frozen: bool = false      // vrai : on ne batit qu'a pleine mer, jamais pendant la maree basse
+    speed_pct: u64 = 100u64   // vitesse des noyes, en %
+    range_pct: u64 = 100u64   // portee des armes, en % (brume)
+    per_kind: u64 = 0u64      // nombre maximal d'armes de chaque sorte ; 0 : sans limite
+    only: i64 = -1i64         // seul type de noye de la mission ; -1 : tous
     mission: i64 = -1i64      // numero de la mission (0 = premiere) ; -1 hors du mode Mission
 }
 
@@ -37,7 +44,11 @@ pub const CROWD_MAX: u64 = 48u64
 // Garnison : un noye emporte par la mer rapporte DROWN_MULT fois sa prime.
 pub const DROWN_MULT: u64 = 2u64
 
-pub fn sc_range(sc: Scenario, r: f32) -> f32 { if sc.garnison && r > GARNISON_LONG { r * GARNISON_RANGE } else { r } }
+pub fn sc_range(sc: Scenario, r: f32) -> f32 {
+    (if sc.garnison && r > GARNISON_LONG { r * GARNISON_RANGE } else { r }) * sc.range_pct.to_f32() / 100.0
+}
+pub fn sc_speed(sc: Scenario, k: u64) -> f32 { z_speed(k) * sc.speed_pct.to_f32() / 100.0 }
+pub fn sc_drown(sc: Scenario) -> u64 { if sc.garnison || sc.no_bounty { DROWN_MULT } else { 1u64 } }
 
 // Niveau de basse mer de la maree w.
 pub fn sc_low(sc: Scenario, w: u64) -> f32 { if sc.cycle { strat_low(w) } else { wave_low(w) } }
@@ -48,6 +59,13 @@ pub fn sc_coef(sc: Scenario, w: u64) -> u64 { if sc.cycle { 45u64 + (75.0 * stra
 // Effectif du type de noye k. Avec le cycle, une vive-eau amene 20 % de noyes en plus et une morte-eau 20 % en moins,
 // sauf pendant les premieres marees, ou la bourse est trop juste pour perdre des primes.
 pub fn sc_count(sc: Scenario, w: u64, k: u64) -> u64 {
+    // Un seul type de noye : il remplace les autres a primes egales.
+    if sc.only >= 0i64 {
+        if k != sc.only.to_u64() { return 0u64 }
+        let sum = 0u64
+        for j in 0..4u64 { sum = sum + wave_count(w, j) * z_reward(j) }
+        return std.num.max(1u64, sum / z_reward(k))
+    }
     let n = wave_count(w, k)
     if sc.cycle && w >= STRAT_COUNT_FROM { (n.to_f32() * (0.8 + 0.4 * strat_force(w)) + 0.5).to_u64() } else { n }
 }

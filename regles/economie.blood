@@ -67,5 +67,12 @@ pub fn relic_count(g: Game, cx: u64, cy: u64, reach: f32) -> u64 {
 pub fn tide_no(g: Game) -> u64 { g.wave + g.sc.start }
 pub fn level(g: Game) -> u64 { tide_no(g) / 10u64 + 1u64 }
 pub fn arm_allowed(g: Game, k: u64) -> bool { (g.sc.arms >> k) & 1u64 == 1u64 }
-pub fn unlocked(g: Game, k: u64) -> bool { g.bench || (arm_allowed(g, k) && (g.sc.all_arms || tide_no(g) >= t_unlock(k))) }
+// Vrai si la mission limite le nombre d'armes de chaque sorte et que la limite de k est atteinte.
+pub fn kind_full(g: Game, k: u64) -> bool {
+    if g.sc.per_kind == 0u64 { return false }
+    let n = 0u64
+    for i in 0..g.towers.len() { if g.towers[i].kind == k { n = n + 1u64 } }
+    n >= g.sc.per_kind
+}
+pub fn unlocked(g: Game, k: u64) -> bool { g.bench || (arm_allowed(g, k) && !kind_full(g, k) && (g.sc.all_arms || tide_no(g) >= t_unlock(k))) }
 pub fn t_mult(g: Game) -> f32 { 1.0 + LEVEL_DMG * (level(g) - 1u64).to_f32() }

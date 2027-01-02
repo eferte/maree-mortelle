@@ -142,7 +142,7 @@ fn draw(g: Game, mut v: ui.View<Msg>) {
                             }
                             v.col("tx", ui.Box { gap: 3.0 }) { mut v =>
                                 v.text("n", t_name(k), if locked || poor { name_off } else { name })
-                                v.text("r", if !arm_allowed(g, k) && !g.bench { "Interdite dans cette mission" } else if locked { "Marée ${t_unlock(k) + 1u64}" } else { t_role(k) }, if locked { small_off } else { small })
+                                v.text("r", if !arm_allowed(g, k) && !g.bench { "Interdite dans cette mission" } else if kind_full(g, k) && !g.bench { "Limite atteinte" } else if locked { "Marée ${t_unlock(k) + 1u64}" } else { t_role(k) }, if locked { small_off } else { small })
                             }
                             v.row("p", ui.Box { w: .Hug, gap: 5.0, align: .Center }) { mut v =>
                                 v.text("l", "${price(g, k)}", if locked || poor { lab_off } else { gold })
@@ -157,7 +157,7 @@ fn draw(g: Game, mut v: ui.View<Msg>) {
                         let t = g.towers[g.sel.to_u64()]
                         v.text("n", "${t_name(t.kind)} · niveau ${t.lvl + 1u64}", gold)
                         v.text("s", t_stats(t.kind), small)
-                        if short_range(g, t.kind) { v.text("p", "Portée en Stratégie : ${dixieme(t_reach(g, t))}", small) }
+                        if short_range(g, t.kind) { v.text("p", "Portée ici : ${dixieme(t_reach(g, t))}", small) }
                         if t.lvl > 0u64 { v.text("u", "Améliorée : dégâts +${t.lvl * 40u64} %, portée +${t.lvl * 10u64} %", small) }
                         if t.kind == T_RELIQUAIRE {
                             v.text("r", "${relic_count(g, t.cx, t.cy, t_reach(g, t))} arme(s) renforcée(s)", gold)
@@ -170,7 +170,7 @@ fn draw(g: Game, mut v: ui.View<Msg>) {
                         let k = g.pick.to_u64()
                         v.text("h", t_help(k), lab)
                         v.text("s", t_stats(k), gold)
-                        if short_range(g, k) { v.text("p", "Portée en Stratégie : ${dixieme(k_range(g, k))}", small) }
+                        if short_range(g, k) { v.text("p", "Portée ici : ${dixieme(k_range(g, k))}", small) }
                         if g.hov && !t_low(k) && crowd_pct(g, g.hx, g.hy) > 0u64 {
                             v.text("r", "Ici : tours trop serrées, dégâts −${crowd_pct(g, g.hx, g.hy)} %", warn)
                         } else if g.hov && k == T_RELIQUAIRE {
@@ -228,20 +228,22 @@ fn draw(g: Game, mut v: ui.View<Msg>) {
                             v.text("h", "Bougez la souris pour réveiller la baie. Molette : zoom · glisser : tourner et incliner la vue · clic droit glissé : déplacer", txt)
                         }
                     }
-                    if ended && !g.menu {
-                        let won = g.phase == PH_WON
-                        let mi = g.sc.mission
-                        v.col("end", ui.Box { w: .Hug, gap: 10.0, style: panel }) { mut v =>
-                            v.text("t", if mi >= 0i64 && won { "Mission réussie !" } else if mi >= 0i64 { "Mission échouée." } else if won { "Victoire ! Les marées sont repoussées." } else { "Les noyés ont pris l'abbaye." }, big)
-                            v.text("w", "Marées repoussées : ${g.wave} · niveau ${level(g)}", gold)
-                            v.text("s", "Abattus ${g.kills} · emportés par la mer ${g.drowned}", txt)
-                            v.row("b", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
-                                if mi >= 0i64 && won && mi.to_u64() + 1u64 < MISSIONS { v.button_styled("next", "Mission suivante", go, Msg.Mission { i: mi.to_u64() + 1u64 }) }
-                                if mi >= 0i64 && !won { v.button_styled("retry", "Recommencer", go, Msg.Mission { i: mi.to_u64() }) }
-                                v.button_styled("again", if mi >= 0i64 { "Menu" } else { "Rejouer" }, if mi >= 0i64 { btn } else { go }, Msg.Restart)
-                            }
+                }
+                if ended && !g.menu {
+                    let won = g.phase == PH_WON
+                    let mi = g.sc.mission
+                    v.row("endw", ui.Box { w: .Fill, justify: .Center }) { mut v =>
+                    v.col("end", ui.Box { w: .Hug, gap: 10.0, style: panel }) { mut v =>
+                        v.text("t", if mi >= 0i64 && won { "Mission ${mi + 1i64} réussie !" } else if mi >= 0i64 { "Mission ${mi + 1i64} échouée." } else if won { "Victoire ! Les marées sont repoussées." } else { "Les noyés ont pris l'abbaye." }, big)
+                        v.text("w", "Marées repoussées : ${g.wave} · niveau ${level(g)}", gold)
+                        v.text("s", "Abattus ${g.kills} · emportés par la mer ${g.drowned}", txt)
+                        v.row("b", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+                            if mi >= 0i64 && won && mi.to_u64() + 1u64 < MISSIONS { v.button_styled("next", "Mission suivante", go, Msg.Mission { i: mi.to_u64() + 1u64 }) }
+                            if mi >= 0i64 && !won { v.button_styled("retry", "Recommencer", go, Msg.Mission { i: mi.to_u64() }) }
+                            v.button_styled("again", if mi >= 0i64 { "Menu" } else { "Rejouer" }, if mi >= 0i64 { btn } else { go }, Msg.Restart)
                         }
                     }
+                }
                 }
                 v.row("bar", ui.Box { w: .Hug, gap: 8.0, align: .End, style: panel }) { mut v =>
                     if g.phase == PH_BUILD { v.button_styled("go", "Lancer la marée basse (M) · ${(std.f32.max(0.0, build_time(g) - g.pt)).to_u64() + 1u64} s", go, Msg.Launch) }

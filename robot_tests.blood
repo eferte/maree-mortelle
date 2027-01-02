@@ -193,7 +193,7 @@ fn bot2_step(mut g: Game, mut banned: Vec<u64>, b: BotRoutes, act: bool, mut out
     let up_at: u64 = 0u64
     for t in 0..g.towers.len() {
         let o = g.towers[t]
-        if o.lvl < UPMAX && bot_val(o.kind) > 0.0 {
+        if o.lvl < UPMAX && !g.sc.no_up && bot_val(o.kind) > 0.0 {
             let oc = o.cy * N + o.cx
             let now = (1.0 + UP_DMG * o.lvl.to_f32()) * bot_count(g, o.kind, o.lvl, oc, r, w, true)
             let next = (1.0 + UP_DMG * (o.lvl + 1u64).to_f32()) * bot_count(g, o.kind, o.lvl + 1u64, oc, r, w, true)
@@ -509,17 +509,17 @@ test "mesure missions" {
                 g.maps = maps.clone()
                 let mb = g.maps[0u64].clone()
                 g.loaded = load_map(mut g, mb)
-                g.done_mask = 65535u64
+                g.done_mask = (1u64 << MISSIONS) - 1u64
                 start_mission(mut g, i)
                 log_num(mut log, if run == 2u64 { 98u64 } else { 99u64 })
                 log_num(mut log, i)
                 log_num(mut log, seed)
                 log.push(10u8)
                 if run == 2u64 {
-                    let _ = bot2_play(mut g, MISSION_WAVES)
+                    let _ = bot2_play(mut g, g.sc.waves)
                     log_line(mut log, g)
                 } else {
-                    let _ = bot3_play(mut g, MISSION_WAVES, mut log)
+                    let _ = bot3_play(mut g, g.sc.waves, mut log)
                 }
             }
         }

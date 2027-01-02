@@ -1,8 +1,8 @@
-// missions.blood - les missions du mode Mission : dix marees chacune, un terrain et des conditions imposes.
+// missions.blood - les missions du mode Mission : dix marees le plus souvent, un terrain et des conditions imposes.
 // Equilibrage : modifier ici, puis mesurer avec le robot (blood test -k "mesure missions" --release --timeout=6000).
 namespace zombies
 
-pub const MISSIONS: u64 = 15u64
+pub const MISSIONS: u64 = 30u64
 pub const MISSION_WAVES: u64 = 10u64
 
 // Masque d'armes a partir d'une liste.
@@ -29,6 +29,21 @@ pub fn mission(i: u64) -> Scenario {
         11u64 => Scenario { scene: 2i64, arms: arms_of([T_ARBALETE, T_PHARE, T_FILET, T_HARPON]), all_arms: true, coins: 1250u64, start: 8u64, ..b },
         12u64 => Scenario { scene: 10i64, max_towers: 10u64, coins: 2700u64, start: 9u64, all_arms: true, ..b },
         13u64 => Scenario { scene: 9i64, hp: 10i64, coins: 3000u64, start: 10u64, all_arms: true, ..b },
-        _ => Scenario { scene: 8i64, cycle: true, hp: 10i64, max_towers: 16u64, coins: 4800u64, start: 11u64, all_arms: true, ..b },
+        14u64 => Scenario { scene: 8i64, cycle: true, hp: 10i64, max_towers: 16u64, coins: 4800u64, start: 11u64, all_arms: true, ..b },
+        15u64 => Scenario { scene: 1i64, garnison: true, coins: 1400u64, start: 6u64, all_arms: true, ..b },
+        16u64 => Scenario { scene: 6i64, range_pct: 65u64, coins: 1700u64, start: 5u64, all_arms: true, ..b },
+        17u64 => Scenario { scene: 4i64, per_kind: 1u64, coins: 2150u64, start: 8u64, all_arms: true, ..b },
+        18u64 => Scenario { scene: 5i64, speed_pct: 135u64, coins: 1200u64, start: 7u64, all_arms: true, arms: ARMS_ALL ^ (1u64 << T_ELME), ..b },
+        19u64 => Scenario { scene: 3i64, no_bounty: true, cycle: true, coins: 1900u64, start: 6u64, all_arms: true, ..b },
+        20u64 => Scenario { scene: 10i64, only: 1i64, speed_pct: 115u64, coins: 1850u64, start: 11u64, all_arms: true, arms: ARMS_ALL ^ (1u64 << T_ELME), ..b },
+        21u64 => Scenario { scene: 7i64, no_up: true, max_towers: 12u64, coins: 2450u64, start: 9u64, all_arms: true, ..b },
+        22u64 => Scenario { scene: 2i64, frozen: true, coins: 1500u64, start: 9u64, all_arms: true, arms: ARMS_ALL ^ (1u64 << T_ELME), ..b },
+        23u64 => Scenario { scene: 11i64, waves: 15u64, coins: 1150u64, start: 6u64, ..b },
+        24u64 => Scenario { scene: 9i64, only: 3i64, coins: 1850u64, start: 8u64, all_arms: true, ..b },
+        25u64 => Scenario { scene: 0i64, per_kind: 2u64, garnison: true, coins: 3200u64, start: 9u64, all_arms: true, ..b },
+        26u64 => Scenario { scene: 8i64, range_pct: 75u64, speed_pct: 125u64, coins: 3600u64, start: 9u64, all_arms: true, ..b },
+        27u64 => Scenario { scene: 4i64, hp: 1i64, coins: 3000u64, start: 10u64, all_arms: true, ..b },
+        28u64 => Scenario { scene: 10i64, garnison: true, cycle: true, max_towers: 14u64, coins: 4400u64, start: 10u64, all_arms: true, arms: ARMS_ALL ^ (1u64 << T_ELME), ..b },
+        _ => Scenario { scene: 11i64, waves: 15u64, garnison: true, cycle: true, hp: 10i64, coins: 4500u64, start: 11u64, all_arms: true, ..b },
     }
 }

@@ -210,7 +210,7 @@ Trois terrains ont une forme à part :
 - **Le marché** : un faubourg isolé par un chenal profond que seul un pont franchit. Sur le pont, pas de tour : seuls la cloche, la herse et le filet y tiennent. Les scaphandriers, eux, passent par le fond.
 - **Le moulin à marée** : un croissant refermé sur une lagune barrée d'une digue. Aux petites marées la lagune reste en eau et les noyés font le tour ; aux grandes marées elle se vide et ouvre un raccourci vers le moulin.
 
-Le mode Mission enchaîne quinze missions de dix marées, chacune sur un terrain imposé avec ses conditions (armes permises, nombre de tours, bourse, points de vie, coefficients variables). Réussir une mission ouvre la suivante et débloque son terrain pour les autres modes. La progression est gardée dans `progression.dat`, un fichier encodé.
+Le mode Mission enchaîne trente missions, de dix marées le plus souvent, chacune sur un terrain imposé avec ses conditions (armes permises, nombre de tours, bourse, points de vie, coefficients variables). Réussir une mission ouvre la suivante et débloque son terrain pour les autres modes. La progression est gardée dans `progression.dat`, un fichier encodé.
 
 Chaque décor a sa carte (`assets/carteN.bin`) et quatre modèles (`dN_centre`, `dN_bati`, `dN_grand`, `dN_petit`), produits par `tools/build_assets.py`. La palette et les motifs du sol sont dans `ground_fx` et `build_fine` (`rendu/sol.blood`).
 

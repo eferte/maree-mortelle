@@ -62,12 +62,13 @@ pub fn next_locked(g: Game) -> u64 {
     SCENES
 }
 
-// Fichier de progression : deux octets de marque, terrains sur 4 octets, missions sur 2, un octet de controle.
+// Fichier de progression : deux octets de marque, terrains sur 4 octets, missions sur 4, un octet de controle.
+// L'ancien fichier (marque 77 78, missions sur 2 octets) se lit encore.
 pub fn save_sum(open: u64, done: u64) -> u8 { ((open * 73u64 + done * 29u64 + 41u64) % 251u64).to_u8() }
 
 pub fn save_bytes(open: u64, done: u64) -> Vec<u8> {
-    [77u8, 78u8, (open & 255u64).to_u8(), ((open >> 8u64) & 255u64).to_u8(), ((open >> 16u64) & 255u64).to_u8(), ((open >> 24u64) & 255u64).to_u8(),
-     (done & 255u64).to_u8(), ((done >> 8u64) & 255u64).to_u8(), save_sum(open, done)]
+    [77u8, 79u8, (open & 255u64).to_u8(), ((open >> 8u64) & 255u64).to_u8(), ((open >> 16u64) & 255u64).to_u8(), ((open >> 24u64) & 255u64).to_u8(),
+     (done & 255u64).to_u8(), ((done >> 8u64) & 255u64).to_u8(), ((done >> 16u64) & 255u64).to_u8(), ((done >> 24u64) & 255u64).to_u8(), save_sum(open, done)]
 }
 
 // Ancien format (avant les missions) : le nombre de terrains ouverts, de 2 a 9, sur 6 octets.
@@ -79,6 +80,11 @@ fn save_old(n: u64) -> Vec<u8> {
 
 // Rend (terrains, missions). Un fichier absent, abime ou inconnu donne le seul premier terrain.
 pub fn save_read(b: Vec<u8>) -> (u64, u64) {
+    if b.len() == 11u64 && b[0u64] == 77u8 && b[1u64] == 79u8 {
+        let open = b[2u64].to_u64() | (b[3u64].to_u64() << 8u64) | (b[4u64].to_u64() << 16u64) | (b[5u64].to_u64() << 24u64)
+        let done = b[6u64].to_u64() | (b[7u64].to_u64() << 8u64) | (b[8u64].to_u64() << 16u64) | (b[9u64].to_u64() << 24u64)
+        if b[10u64] == save_sum(open, done) { return (open | 1u64, done) }
+    }
     if b.len() == 9u64 && b[0u64] == 77u8 && b[1u64] == 78u8 {
         let open = b[2u64].to_u64() | (b[3u64].to_u64() << 8u64) | (b[4u64].to_u64() << 16u64) | (b[5u64].to_u64() << 24u64)
         let done = b[6u64].to_u64() | (b[7u64].to_u64() << 8u64)

@@ -11,7 +11,7 @@ fn hurt(mut g: Game, i: u64, d: f32) {
     if hp <= 0.0 {
         g.zombies[i].state = Z_DYING
         g.zombies[i].t = 0.55
-        g.coins = g.coins + z_reward(z.kind)
+        if !g.sc.no_bounty { g.coins = g.coins + z_reward(z.kind) }
         g.kills = g.kills + 1u64
         sfx(mut g, 9u64)
         burst(mut g, z.x, z.y, h_at(g, z.x, z.y) + 1.0, 6u64, 0.25, 0.42, 0.2, 0.3)
@@ -83,7 +83,7 @@ fn move_zombie(mut g: Game, i: u64, dt: f32) {
         z.state = Z_DROWN
         z.t = 1.8
         g.zombies[i] = z
-        g.coins = g.coins + z_reward(kind) * (if g.sc.garnison { DROWN_MULT } else { 1u64 })
+        g.coins = g.coins + z_reward(kind) * sc_drown(g.sc)
         g.drowned = g.drowned + 1u64
         burst(mut g, z.x, z.y, g.tide + 0.1, 10u64, 0.75, 0.9, 0.95, 0.3)
         return
@@ -158,7 +158,7 @@ fn move_zombie(mut g: Game, i: u64, dt: f32) {
         let dy = ty - z.y
         let len = std.f32.sqrt(dx * dx + dy * dy)
         if len > 0.02 {
-            let sp = z_speed(kind) * (if depth > 0.05 { 0.6 } else { 1.0 }) * (1.0 - 0.55 * std.f32.min(1.0, z.slow)) * (if z.root > 0.0 { 0.0 } else { 1.0 })
+            let sp = sc_speed(g.sc, kind) * (if depth > 0.05 { 0.6 } else { 1.0 }) * (1.0 - 0.55 * std.f32.min(1.0, z.slow)) * (if z.root > 0.0 { 0.0 } else { 1.0 })
             let stepl = std.f32.min(len, sp * dt)
             z.x = z.x + dx / len * stepl
             z.y = z.y + dy / len * stepl

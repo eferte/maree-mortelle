@@ -32,6 +32,14 @@ pub fn try_build(mut g: Game, kind: u64, c: u64) -> bool {
         say(mut g, "${t_name(kind)} : interdite dans cette mission")
         return false
     }
+    if kind_full(g, kind) && !g.bench {
+        say(mut g, "${t_name(kind)} : cette mission en permet ${g.sc.per_kind} au plus")
+        return false
+    }
+    if g.sc.frozen && g.phase != PH_BUILD && !g.bench {
+        say(mut g, "Cette mission : on ne bâtit qu'à pleine mer")
+        return false
+    }
     if !unlocked(g, kind) {
         say(mut g, "${t_name(kind)} : se débloque à la marée ${t_unlock(kind) + 1u64}")
         return false
@@ -71,6 +79,10 @@ pub fn upgrade(mut g: Game, i: u64) -> bool {
     if i >= g.towers.len() { return false }
     let t = g.towers[i]
     if t.lvl >= UPMAX { return false }
+    if g.sc.no_up {
+        say(mut g, "Aucune amélioration dans cette mission")
+        return false
+    }
     let c = up_cost(t)
     if g.coins < c {
         sfx(mut g, 8u64)

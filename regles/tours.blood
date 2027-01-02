@@ -231,8 +231,8 @@ fn tower_tick(mut g: Game, i: u64, dt: f32) {
                 t.cd = t_cd(T_POIX)
                 t.anim = 0.25
                 sfx(mut g, 20u64)
-                let px = z.x + std.f32.cos(z.head) * z_speed(z.kind) * 0.7
-                let py = z.y + std.f32.sin(z.head) * z_speed(z.kind) * 0.7
+                let px = z.x + std.f32.cos(z.head) * sc_speed(g.sc, z.kind) * 0.7
+                let py = z.y + std.f32.sin(z.head) * sc_speed(g.sc, z.kind) * 0.7
                 let d = std.f32.hypot(px - x, py - y)
                 g.shots.push(Shot { kind: 2u64, sx: x, sy: y, sz: th + 2.4, tx: px, ty: py, tz: h_at(g, px, py), t: 0.0, dur: 0.5 + d * 0.07, dmg: t_dmg(T_POIX) * mult, rad: t_splash(T_POIX) })
             } else if t.kind == T_ELME {
@@ -280,8 +280,8 @@ fn tower_tick(mut g: Game, i: u64, dt: f32) {
                 t.cd = t_cd(t.kind)
                 t.anim = 0.25
                 let lead = if treb { 1.1 } else { 0.5 }
-                let px = z.x + std.f32.cos(z.head) * z_speed(z.kind) * lead
-                let py = z.y + std.f32.sin(z.head) * z_speed(z.kind) * lead
+                let px = z.x + std.f32.cos(z.head) * sc_speed(g.sc, z.kind) * lead
+                let py = z.y + std.f32.sin(z.head) * sc_speed(g.sc, z.kind) * lead
                 let d = std.f32.hypot(px - x, py - y)
                 g.shots.push(Shot { kind: 1u64, sx: x, sy: y, sz: th + 2.2, tx: px, ty: py, tz: h_at(g, px, py), t: 0.0, dur: 0.45 + d * (if treb { 0.09 } else { 0.06 }), dmg: t_dmg(t.kind) * mult, rad: t_splash(t.kind) })
                 burst(mut g, x + std.f32.cos(t.aim) * 0.8, y + std.f32.sin(t.aim) * 0.8, th + 2.2, 5u64, 0.8, 0.8, 0.8, 0.3)
