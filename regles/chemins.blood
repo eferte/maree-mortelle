@@ -107,6 +107,9 @@ pub fn flow(mut g: Game) {
     }
 }
 
+// Une epave muette (mission a epaves comptees) n'envoie aucun noye.
+pub fn wreck_on(g: Game, i: u64) -> bool { g.sc.wrecks == 0u64 || i < g.sc.wrecks }
+
 pub fn preview(mut g: Game) {
     let keep = g.tide
     g.tide = sc_low(g.sc, tide_no(g))
@@ -115,7 +118,7 @@ pub fn preview(mut g: Game) {
     g.wopen.clear()
     for i in 0..g.wrecks.len() {
         let c = g.wrecks[i]
-        let open = g.dist[c] < INF
+        let open = g.dist[c] < INF && wreck_on(g, i)
         g.wopen.push(open)
         if open {
             let cur = c

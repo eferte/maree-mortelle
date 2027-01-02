@@ -19,7 +19,7 @@ fn overlays(mut g: Game, tr: f32, tg: f32, tb: f32) {
     }
     for i in 0..g.wrecks.len() {
         let c = g.wrecks[i]
-        let open = if g.phase == PH_BUILD { g.wopen[i] } else { g.dist[c] < INF }
+        let open = if g.phase == PH_BUILD { g.wopen[i] } else { g.dist[c] < INF && wreck_on(g, i) }
         if open && g.phase != PH_WON && g.phase != PH_LOST && g.phase != PH_CLEAN {
             let x = (c % N).to_f32() + 0.5
             let y = (c / N).to_f32() + 0.5

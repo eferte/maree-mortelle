@@ -36,7 +36,7 @@ fn spawn(mut g: Game) {
     let kind = g.queue[g.queue.len() - 1u64]
     let ok: Vec<u64> = []
     for i in 0..g.wrecks.len() {
-        if g.dist[kind * N * N + g.wrecks[i]] < INF { ok.push(g.wrecks[i]) }
+        if wreck_on(g, i) && g.dist[kind * N * N + g.wrecks[i]] < INF { ok.push(g.wrecks[i]) }
     }
     if ok.len() == 0u64 {
         g.spawn_t = 0.5

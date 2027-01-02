@@ -31,6 +31,8 @@ pub fn mission_rules(sc: Scenario) -> Vec<str> {
     let out: Vec<str> = []
     out.push("Marées ${sc.start + 1u64} à ${sc.start + sc.waves} · ${sc.coins} écus")
     if sc.cycle { out.push("Coefficients variables") }
+    if sc.wrecks == 1u64 { out.push("Une seule épave envoie des noyés") }
+    if sc.wrecks > 1u64 { out.push("${sc.wrecks} épaves seulement envoient des noyés") }
     if sc.max_towers > 0u64 { out.push("${sc.max_towers} tours et pièges au plus") }
     if sc.walls && sc.mission >= 0i64 { out.push(if sc.max_towers > 0u64 { "Palissades en plus, à volonté" } else { "Palissades permises" }) }
     if sc.hp != ABBEY_HP { out.push(if sc.hp == 1i64 { "1 point de vie" } else { "${sc.hp} points de vie" }) }

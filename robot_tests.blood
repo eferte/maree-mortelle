@@ -218,7 +218,7 @@ fn bot2_step(mut g: Game, mut banned: Vec<u64>, b: BotRoutes, act: bool, mut out
     if !act { return false }
     if best_kind == 99u64 { return false }
     // Economiser : un achat nettement meilleur est a portee de bourse.
-    if top_r > best_r * 1.5 && g.coins * 2u64 >= top_cost && g.towers.len() >= 4u64 { return false }
+    if top_r > best_r * 1.5 && g.coins * 2u64 >= top_cost && armed(g) >= 4u64 { return false }
     if best_kind == 98u64 { return upgrade(mut g, best_at) }
     if try_build(mut g, best_kind, best_at) { return true }
     banned.push(best_at)
@@ -257,8 +257,10 @@ fn bot_apply(mut g: Game, a: u64) -> bool {
     let at = a % 10000u64
     if k == 97u64 {
         // Remplacer : vendre la tour la moins chere, puis rebatir au mieux (utile quand le nombre de tours est limite).
-        let lo = 0u64
-        for t in 1..g.towers.len() { if t_paid(g.towers[t]) < t_paid(g.towers[lo]) { lo = t } }
+        // Jamais une palissade : elle ne compte pas dans la limite.
+        let lo = g.towers.len()
+        for t in 0..g.towers.len() { if g.towers[t].kind != T_PALISSADE && (lo == g.towers.len() || t_paid(g.towers[t]) < t_paid(g.towers[lo])) { lo = t } }
+        if lo == g.towers.len() { return false }
         let was = g.towers[lo].kind
         sell(mut g, lo)
         let banned: Vec<u64> = []
@@ -351,7 +353,7 @@ fn bot_cands(mut g: Game, b: BotRoutes) -> Vec<u64> {
             from = i
         }
     }
-    if g.sc.max_towers > 0u64 && g.towers.len() >= g.sc.max_towers && g.coins >= 150u64 { out.push(97u64 * 10000u64) }
+    if g.sc.max_towers > 0u64 && armed(g) >= g.sc.max_towers && g.coins >= 150u64 { out.push(97u64 * 10000u64) }
     let turn = g.towers.len()
     for q in 0..std.num.min(6u64, ends.len()) {
         let c = ends[(q + turn) % ends.len()]
@@ -536,7 +538,7 @@ fn wall_path(g: Game) -> u64 {
     let n = 0u64
     for i in 0..g.wrecks.len() {
         let d = g.dist[g.wrecks[i]]
-        if d < INF {
+        if d < INF && wreck_on(g, i) {
             sum = sum + d.to_u64()
             n = n + 1u64
         }
@@ -553,7 +555,7 @@ fn wall_best(mut g: Game, cand: Vec<u64>) -> (u64, u64) {
     for i in 0..g.wrecks.len() {
         let c = g.wrecks[i]
         let guard = 0u64
-        while g.dist[c] < INF && g.dist[c] > 0u32 && guard < 400u64 {
+        while wreck_on(g, i) && g.dist[c] < INF && g.dist[c] > 0u32 && guard < 400u64 {
             on[c] = 1u8
             let nx = c
             for dy in 0..3u64 {
