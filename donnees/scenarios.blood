@@ -26,6 +26,7 @@ pub const ARMS_ALL: u64 = 65535u64 // masque : toutes les armes
     range_pct: u64 = 100u64   // portee des armes, en % (brume)
     per_kind: u64 = 0u64      // nombre maximal d'armes de chaque sorte ; 0 : sans limite
     only: i64 = -1i64         // seul type de noye de la mission ; -1 : tous
+    walls: bool = true        // vrai : la palissade est permise
     mission: i64 = -1i64      // numero de la mission (0 = premiere) ; -1 hors du mode Mission
 }
 

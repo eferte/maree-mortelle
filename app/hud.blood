@@ -39,8 +39,8 @@ fn next_text(g: Game) -> str {
     let left = 5u64 - g.wave % 5u64
     let lvl = 10u64 - g.wave % 10u64
     let s = if left > 1u64 { "s" } else { "" }
-    if nk < KINDS && left < lvl { return "Dans ${left} marée${s} : ${t_name(nk)}" }
-    if nk < KINDS { return "Dans ${left} marée${s} : ${t_name(nk)}, et un niveau de plus (armes plus fortes, points de vie rendus)" }
+    if nk < UNLOCK_KINDS && left < lvl { return "Dans ${left} marée${s} : ${t_name(nk)}" }
+    if nk < UNLOCK_KINDS { return "Dans ${left} marée${s} : ${t_name(nk)}, et un niveau de plus (armes plus fortes, points de vie rendus)" }
     "Niveau suivant dans ${lvl} marée${if lvl > 1u64 { "s" } else { "" }} : toutes les armes frappent plus fort"
 }
 
@@ -127,10 +127,11 @@ fn draw(g: Game, mut v: ui.View<Msg>) {
                     }
                     v.text("next", next_text(g), small)
                 }
-                v.text("ttl", if surcharge(g) > 0u64 { "ARSENAL — prix +${surcharge(g)} % (${g.towers.len()} tours posées)" } else { "ARSENAL" }, title)
+                v.text("ttl", if surcharge(g) > 0u64 { "ARSENAL — prix +${surcharge(g)} % (${armed(g)} tours posées)" } else { "ARSENAL" }, title)
                 let (lvue, ltot) = pan_dims(g, PAN_ARSENAL)
                 panneau(mut v, "listrow", PAN_ARSENAL, g.parm, ui.Box { gap: 6.0 }, lvue, ltot, 10.0) { mut v =>
-                    for k in 0u64..KINDS {
+                    for ai in 0u64..KINDS {
+                        let k = arm_at(ai)
                         let locked = !unlocked(g, k)
                         let poor = g.coins < price(g, k)
                         let on = g.pick == k.to_i64()
@@ -268,7 +269,7 @@ fn draw(g: Game, mut v: ui.View<Msg>) {
         let (cmx, cmy, cmok) = ctx_box(g)
         if cmok {
             let t = g.towers[g.sel.to_u64()]
-            let top = t.lvl >= UPMAX
+            let top = t.lvl >= UPMAX || t.kind == T_PALISSADE
             let poor = g.coins < up_cost(t)
             v.col("ctxl", ui.Box { h: .Fill }) { mut v =>
                 v.row("y", ui.Box { h: .Fixed(cmy) }, |mut _v| {})

@@ -53,5 +53,5 @@ pub fn mesh_names() -> Vec<str> {
         "d1_centre", "d1_bati", "d1_grand", "d1_petit", "d2_centre", "d2_bati", "d2_grand", "d2_petit", "d3_centre", "d3_bati", "d3_grand", "d3_petit",
         "d4_centre", "d4_bati", "d4_grand", "d4_petit", "d5_centre", "d5_bati", "d5_grand", "d5_petit",
         "d6_centre", "d6_bati", "d6_grand", "d6_petit", "d7_centre", "d7_bati", "d7_grand", "d7_petit", "d8_centre", "d8_bati", "d8_grand", "d8_petit",
-        "d9_centre", "d9_bati", "d9_grand", "d9_petit", "d10_centre", "d10_bati", "d10_grand", "d10_petit", "d11_centre", "d11_bati", "d11_grand", "d11_petit"]
+        "d9_centre", "d9_bati", "d9_grand", "d9_petit", "d10_centre", "d10_bati", "d10_grand", "d10_petit", "d11_centre", "d11_bati", "d11_grand", "d11_petit", "t_palissade"]
 }

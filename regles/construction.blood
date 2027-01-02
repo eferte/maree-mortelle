@@ -79,6 +79,10 @@ pub fn upgrade(mut g: Game, i: u64) -> bool {
     if i >= g.towers.len() { return false }
     let t = g.towers[i]
     if t.lvl >= UPMAX { return false }
+    if t.kind == T_PALISSADE {
+        say(mut g, "La palissade ne s'améliore pas")
+        return false
+    }
     if g.sc.no_up {
         say(mut g, "Aucune amélioration dans cette mission")
         return false

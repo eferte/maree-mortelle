@@ -250,7 +250,8 @@ fn on(mut g: Game, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
             } else {
                 g.pick = if g.pick == k { -1i64 } else { k }
                 let (vue, tot) = pan_dims(g, PAN_ARSENAL)
-                defile_show(mut g.parm, k.to_f32() * CARD, k.to_f32() * CARD + CARD - 6.0, vue, tot)
+                let at = arm_pos(k.to_u64()).to_f32() * CARD
+                defile_show(mut g.parm, at, at + CARD - 6.0, vue, tot)
             }
             g.sel = -1i64
         }

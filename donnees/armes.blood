@@ -17,19 +17,30 @@ pub const T_CORNE: u64 = 12u64
 pub const T_HARPON: u64 = 13u64
 pub const T_POIX: u64 = 14u64
 pub const T_ELME: u64 = 15u64
-pub const KINDS: u64 = 16u64
+pub const T_PALISSADE: u64 = 16u64
+pub const KINDS: u64 = 17u64
+// Armes qui se debloquent au fil des marees et qu'un masque de mission permet ou interdit : toutes sauf la palissade.
+pub const UNLOCK_KINDS: u64 = 16u64
+
+// Palissade : un mur qui ne tire pas. Son prix monte a chaque palissade deja posee.
+pub const WALL_BASE: u64 = 25u64
+pub const WALL_STEP: u64 = 15u64
+
+// Ordre d'affichage dans l'arsenal : la palissade vient apres les quatre armes de depart.
+pub fn arm_at(i: u64) -> u64 { if i < 4u64 { i } else if i == 4u64 { T_PALISSADE } else { i - 1u64 } }
+pub fn arm_pos(k: u64) -> u64 { if k == T_PALISSADE { 4u64 } else if k < 4u64 { k } else { k + 1u64 } }
 
 pub fn t_cost(k: u64) -> u64 {
     match k {
         0u64 => 60u64, 1u64 => 130u64, 2u64 => 90u64, 3u64 => 110u64, 4u64 => 310u64, 5u64 => 40u64, 6u64 => 280u64,
-        7u64 => 90u64, 8u64 => 260u64, 9u64 => 300u64, 10u64 => 280u64, 11u64 => 320u64, 12u64 => 400u64, 13u64 => 300u64, 14u64 => 340u64, _ => 600u64,
+        7u64 => 90u64, 8u64 => 260u64, 9u64 => 300u64, 10u64 => 280u64, 11u64 => 320u64, 12u64 => 400u64, 13u64 => 300u64, 14u64 => 340u64, 15u64 => 600u64, _ => WALL_BASE,
     }
 }
 
 pub fn t_range(k: u64) -> f32 {
     match k {
         0u64 => 7.5, 1u64 => 7.0, 2u64 => 4.8, 3u64 => 7.5, 4u64 => 11.5, 5u64 => 0.95, 6u64 => 4.6,
-        7u64 => 2.3, 8u64 => 16.0, 9u64 => 4.5, 10u64 => 12.0, 11u64 => 7.0, 12u64 => 6.0, 13u64 => 10.5, 14u64 => 9.0, _ => 8.0,
+        7u64 => 2.3, 8u64 => 16.0, 9u64 => 4.5, 10u64 => 12.0, 11u64 => 7.0, 12u64 => 6.0, 13u64 => 10.5, 14u64 => 9.0, 15u64 => 8.0, _ => 0.0,
     }
 }
 
@@ -40,11 +51,11 @@ pub fn t_tier(k: u64) -> f32 {
     match k { 10u64 => 1.1, 11u64 => 1.15, 12u64 => 1.2, 13u64 => 1.26, 14u64 => 1.33, 15u64 => 1.61, _ => 1.0 }
 }
 
-pub fn t_unlock(k: u64) -> u64 { if k < 4u64 { 0u64 } else { (k - 3u64) * 5u64 } }
+pub fn t_unlock(k: u64) -> u64 { if k < 4u64 || k == T_PALISSADE { 0u64 } else { (k - 3u64) * 5u64 } }
 pub fn t_act_cd(k: u64) -> f32 { match k { 3u64 => 20.0, _ => 60.0 } }
 pub fn t_low(k: u64) -> bool { k == T_CLOCHE || k == T_HERSE || k == T_FILET }
 pub fn t_active(k: u64) -> bool { k == T_CLOCHE }
-pub fn t_boosted(k: u64) -> bool { k != T_CLOCHE && k != T_FILET && k != T_RELIQUAIRE }
+pub fn t_boosted(k: u64) -> bool { k != T_CLOCHE && k != T_FILET && k != T_RELIQUAIRE && k != T_PALISSADE }
 pub fn t_arc(k: u64) -> bool { k == T_BOMBARDE || k == T_TREBUCHET || k == T_POIX }
 
 // Degats de base : par tir, ou par seconde pour les armes continues (saliere, phare, herse, feu gregeois).

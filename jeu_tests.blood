@@ -248,7 +248,7 @@ test "niveaux" {
 
 test "nouvelles armes" {
     provide { std.sys.Host } {
-        for kind in 4u64..KINDS {
+        for kind in 4u64..UNLOCK_KINDS {
             let g = fresh()
             g.wave = 120u64
             g.coins = 100000u64
@@ -384,6 +384,33 @@ test "apercu du parcours" {
         ghost_tick(mut g)
         assert g.ghost == -1i64
         assert g.route.len() == base.len()
+    }
+}
+
+test "palissade" {
+    provide { std.sys.Host } {
+        let g = fresh()
+        g.coins = 100000u64
+        // Disponible d'entree, prix qui monte a chaque mur, sans toucher au prix des autres armes.
+        assert unlocked(g, T_PALISSADE) && arm_pos(arm_at(4u64)) == 4u64 && arm_at(4u64) == T_PALISSADE
+        assert price(g, T_PALISSADE) == WALL_BASE
+        let before = g.route.len()
+        let n = 0u64
+        for c in 0..(N * N) {
+            if n < 12u64 && can_build(g, T_PALISSADE, c) && try_build(mut g, T_PALISSADE, c) { n = n + 1u64 }
+        }
+        assert n == 12u64
+        assert price(g, T_PALISSADE) == WALL_BASE + 12u64 * WALL_STEP
+        assert price(g, T_ARBALETE) == t_cost(T_ARBALETE) && armed(g) == 0u64
+        assert !upgrade(mut g, 0u64)
+        // Un mur barre le passage comme une tour, et ne compte pas parmi les tours serrees.
+        assert g.blocked[g.towers[0u64].cy * N + g.towers[0u64].cx] == B_TOUR
+        assert before > 0u64
+        g.sc = scenario(MODE_STRATEGIE)
+        assert crowd_n(g, g.towers[0u64].cx, g.towers[0u64].cy) == 0u64
+        // Interdite en mission.
+        g.sc = mission(0u64)
+        assert !arm_allowed(g, T_PALISSADE) && arm_allowed(g, T_ARBALETE)
     }
 }
 

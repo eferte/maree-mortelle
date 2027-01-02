@@ -42,7 +42,7 @@ pub fn mission_rules(sc: Scenario) -> Vec<str> {
     if sc.frozen { out.push("On ne bâtit qu'à pleine mer") }
     let out_n = 0u64
     let sans = ""
-    for k in 0..KINDS {
+    for k in 0..UNLOCK_KINDS {
         if (sc.arms >> k) & 1u64 == 0u64 {
             out_n = out_n + 1u64
             sans = if sans == "" { t_name(k) } else { "${sans}, ${t_name(k)}" }
@@ -55,7 +55,7 @@ pub fn mission_rules(sc: Scenario) -> Vec<str> {
         // Quatre noms par ligne : une ligne plus longue deborde de la carte.
         let s = ""
         let n = 0u64
-        for k in 0..KINDS {
+        for k in 0..UNLOCK_KINDS {
             if (sc.arms >> k) & 1u64 == 1u64 {
                 if n == 4u64 {
                     out.push(s)
@@ -86,14 +86,14 @@ pub fn z_name(k: u64) -> str { match k { 0u64 => "Noyé", 1u64 => "Coureur", 2u6
 pub fn t_name(k: u64) -> str {
     match k {
         0u64 => "Arbalète", 1u64 => "Bombarde", 2u64 => "Salière", 3u64 => "Cloche", 4u64 => "Phare", 5u64 => "Herse", 6u64 => "Feu grégeois",
-        7u64 => "Filet", 8u64 => "Trébuchet", 9u64 => "Reliquaire", 10u64 => "Baliste", 11u64 => "Orgue", 12u64 => "Corne de brume", 13u64 => "Harpon", 14u64 => "Poix", _ => "Feu Saint-Elme",
+        7u64 => "Filet", 8u64 => "Trébuchet", 9u64 => "Reliquaire", 10u64 => "Baliste", 11u64 => "Orgue", 12u64 => "Corne de brume", 13u64 => "Harpon", 14u64 => "Poix", 15u64 => "Feu Saint-Elme", _ => "Palissade",
     }
 }
 
 pub fn t_role(k: u64) -> str {
     match k {
         0u64 => "Tir rapide", 1u64 => "Dégâts de zone", 2u64 => "Ralentit", 3u64 => "Appât", 4u64 => "Rayon continu", 5u64 => "Piège", 6u64 => "Feu de zone",
-        7u64 => "Piège", 8u64 => "Siège", 9u64 => "Renfort", 10u64 => "Perforant", 11u64 => "Salve", 12u64 => "Souffle qui fige", 13u64 => "Cloue sur place", 14u64 => "Englue et brûle", _ => "Éclair en chaîne",
+        7u64 => "Piège", 8u64 => "Siège", 9u64 => "Renfort", 10u64 => "Perforant", 11u64 => "Salve", 12u64 => "Souffle qui fige", 13u64 => "Cloue sur place", 14u64 => "Englue et brûle", 15u64 => "Éclair en chaîne", _ => "Mur",
     }
 }
 
@@ -114,7 +114,8 @@ pub fn t_stats(k: u64) -> str {
         12u64 => "72 en zone · fige 2 s · un souffle toutes les 9 s · portée 6",
         13u64 => "328 par tir · cloue 1,6 s · un tir toutes les 2,4 s · portée 10,5",
         14u64 => "53 en zone, puis brûlure 29/s et lenteur 4 s · un tir toutes les 3,4 s · portée 9",
-        _ => "145, puis saute sur 4 noyés voisins · un tir toutes les 1,6 s · portée 8",
+        15u64 => "145, puis saute sur 4 noyés voisins · un tir toutes les 1,6 s · portée 8",
+        _ => "Ne tire pas · +15 écus par mur déjà posé",
     }
 }
 
@@ -145,6 +146,7 @@ pub fn t_help(k: u64) -> str {
         12u64 => "Corne de brume — elle mugit toute seule dès que des noyés approchent : son souffle les blesse et les fige sur place.",
         13u64 => "Harpon — trait à chaîne très puissant sur un seul noyé, qu'il cloue sur place. Fait pour les plus coriaces.",
         14u64 => "Poix — pot de poix bouillante lancé en cloche. Le groupe touché s'englue et brûle longtemps. Aveugle de près.",
+        16u64 => "Palissade — mur de pieux qui barre le passage : les noyés le contournent. Il faut toujours leur laisser un chemin.",
         _ => "Feu Saint-Elme — éclair qui frappe un noyé puis saute de voisin en voisin. Redoutable contre les groupes serrés.",
     }
 }

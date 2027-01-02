@@ -76,7 +76,7 @@ pub fn update(mut g: Game, dt: f32) {
                 return
             }
             let nk = g.wave / 5u64 + 3u64
-            let gift = g.wave % 5u64 == 0u64 && nk < KINDS
+            let gift = g.wave % 5u64 == 0u64 && nk < UNLOCK_KINDS
             if g.wave % 10u64 == 0u64 {
                 let lv = level(g)
                 g.levelup = 9.0

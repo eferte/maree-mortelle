@@ -525,3 +525,105 @@ test "mesure missions" {
         }
     }
 }
+
+// Trajet moyen des noyes ordinaires depuis les epaves, en cases.
+fn wall_path(g: Game) -> u64 {
+    let sum = 0u64
+    let n = 0u64
+    for i in 0..g.wrecks.len() {
+        let d = g.dist[g.wrecks[i]]
+        if d < INF {
+            sum = sum + d.to_u64()
+            n = n + 1u64
+        }
+    }
+    if n == 0u64 { 0u64 } else { sum / (n * 10u64) }
+}
+
+// Mesure : jusqu'ou un joueur qui ne pose que des palissades rallonge-t-il le trajet des noyes, et a quel prix ?
+// Pose gloutonne (le mur qui rallonge le plus a chaque pas), a maree basse de la maree 10 : c'est un minorant de ce que
+// fait un joueur habile. Journal dans build/palissade.log : decor, murs poses, ecus depenses, trajet en cases.
+// blood test -k "mesure palissade" --release --timeout=3000
+@tag("mesure")
+test "mesure palissade" {
+    provide { std.sys.Host } {
+        let log: Vec<u8> = []
+        for s in [0u64, 5u64, 10u64] {
+            let g = Game { rng: std.rand.seeded(5u64) }
+            let mb = read_file(if s == 0u64 { "carte.bin" } else { "carte${s}.bin" })
+            g.scene = s
+            g.loaded = load_map(mut g, mb)
+            let cand: Vec<u64> = []
+            for c in 0..(N * N) { if can_build(g, T_PALISSADE, c) { cand.push(c) } }
+            g.tide = sc_low(g.sc, 10u64)
+            flow(mut g)
+            let spent = 0u64
+            let cur = wall_path(g)
+            log_num(mut log, s)
+            log_num(mut log, 0u64)
+            log_num(mut log, 0u64)
+            log_num(mut log, cur)
+            log.push(10u8)
+            for step in 0..40u64 {
+                // Cases des trajets actuels : on suit la pente de g.dist depuis chaque epave.
+                flow(mut g)
+                let on = Vec.filled<u8>(N * N, 0u8)
+                for i in 0..g.wrecks.len() {
+                    let c = g.wrecks[i]
+                    let guard = 0u64
+                    while g.dist[c] < INF && g.dist[c] > 0u32 && guard < 400u64 {
+                        on[c] = 1u8
+                        let nx = c
+                        for dy in 0..3u64 {
+                            for dx in 0..3u64 {
+                                let x = c % N + dx
+                                let y = c / N + dy
+                                if x >= 1u64 && y >= 1u64 && x <= N && y <= N {
+                                    let q = (y - 1u64) * N + x - 1u64
+                                    if g.dist[q] < g.dist[nx] { nx = q }
+                                }
+                            }
+                        }
+                        if nx == c { break }
+                        c = nx
+                        guard = guard + 1u64
+                    }
+                }
+                // Le mur pose sur un trajet qui rallonge le plus ; a egalite, le plus pres du batiment.
+                let best = 0u64
+                let near = INF
+                let at = N * N
+                for j in 0..cand.len() {
+                    let c = cand[j]
+                    if g.blocked[c] == B_LIBRE && on[c] == 1u8 {
+                        let dc = g.dist[c]
+                        g.blocked[c] = B_TOUR
+                        if island_ok(g) {
+                            flow(mut g)
+                            let d = wall_path(g)
+                            if at == N * N || d > best || (d == best && dc < near) {
+                                best = d
+                                near = dc
+                                at = c
+                            }
+                        }
+                        g.blocked[c] = B_LIBRE
+                        flow(mut g)
+                    }
+                }
+                if at == N * N { break }
+                g.blocked[at] = B_TOUR
+                spent = spent + WALL_BASE + WALL_STEP * step
+                cur = best
+                if (step + 1u64) % 5u64 == 0u64 {
+                    log_num(mut log, s)
+                    log_num(mut log, step + 1u64)
+                    log_num(mut log, spent)
+                    log_num(mut log, cur)
+                    log.push(10u8)
+                }
+            }
+        }
+        let _ = try { std.sys.Fs.write("build/palissade.log", log.clone())?; true } catch { std.sys.IoError => false }
+    }
+}

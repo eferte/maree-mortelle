@@ -13,8 +13,17 @@ pub fn t_paid(t: Tower) -> u64 {
     p
 }
 
-pub fn surcharge(g: Game) -> u64 { if g.towers.len() > SURCHARGE_FREE { SURCHARGE_PCT * (g.towers.len() - SURCHARGE_FREE) } else { 0u64 } }
-pub fn price(g: Game, k: u64) -> u64 { t_cost(k) * (100u64 + surcharge(g)) / 100u64 }
+pub fn walls(g: Game) -> u64 {
+    let n = 0u64
+    for i in 0..g.towers.len() { if g.towers[i].kind == T_PALISSADE { n = n + 1u64 } }
+    n
+}
+// Tours et pieges poses, palissades exclues : elles ont leur propre hausse de prix.
+pub fn armed(g: Game) -> u64 { g.towers.len() - walls(g) }
+pub fn surcharge(g: Game) -> u64 { if armed(g) > SURCHARGE_FREE { SURCHARGE_PCT * (armed(g) - SURCHARGE_FREE) } else { 0u64 } }
+pub fn price(g: Game, k: u64) -> u64 {
+    if k == T_PALISSADE { WALL_BASE + WALL_STEP * walls(g) } else { t_cost(k) * (100u64 + surcharge(g)) / 100u64 }
+}
 
 pub fn relic_near(g: Game, o: Tower, cx: u64, cy: u64) -> bool {
     o.kind == T_RELIQUAIRE && std.f32.hypot(o.cx.to_f32() - cx.to_f32(), o.cy.to_f32() - cy.to_f32()) < t_reach(g, o)
@@ -44,7 +53,7 @@ pub fn crowd_n(g: Game, cx: u64, cy: u64) -> u64 {
     let n = 0u64
     for i in 0..g.towers.len() {
         let o = g.towers[i]
-        if t_low(o.kind) || (o.cx == cx && o.cy == cy) { continue }
+        if t_low(o.kind) || o.kind == T_PALISSADE || (o.cx == cx && o.cy == cy) { continue }
         if std.f32.hypot(o.cx.to_f32() - cx.to_f32(), o.cy.to_f32() - cy.to_f32()) < CROWD_RAD { n = n + 1u64 }
     }
     n
@@ -66,7 +75,7 @@ pub fn relic_count(g: Game, cx: u64, cy: u64, reach: f32) -> u64 {
 // Rang de la maree sur la courbe de difficulte : une mission peut commencer en avance (g.sc.start).
 pub fn tide_no(g: Game) -> u64 { g.wave + g.sc.start }
 pub fn level(g: Game) -> u64 { tide_no(g) / 10u64 + 1u64 }
-pub fn arm_allowed(g: Game, k: u64) -> bool { (g.sc.arms >> k) & 1u64 == 1u64 }
+pub fn arm_allowed(g: Game, k: u64) -> bool { if k == T_PALISSADE { g.sc.walls } else { (g.sc.arms >> k) & 1u64 == 1u64 } }
 // Vrai si la mission limite le nombre d'armes de chaque sorte et que la limite de k est atteinte.
 pub fn kind_full(g: Game, k: u64) -> bool {
     if g.sc.per_kind == 0u64 { return false }

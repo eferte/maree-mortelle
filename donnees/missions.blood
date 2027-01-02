@@ -13,7 +13,7 @@ pub fn arms_of(ks: Vec<u64>) -> u64 {
 }
 
 pub fn mission(i: u64) -> Scenario {
-    let b = Scenario { waves: MISSION_WAVES, mission: i.to_i64(), scene: 0i64 }
+    let b = Scenario { waves: MISSION_WAVES, mission: i.to_i64(), scene: 0i64, walls: false }
     match i {
         0u64 => Scenario { scene: 0i64, ..b },
         1u64 => Scenario { scene: 1i64, max_towers: 10u64, coins: 660u64, arms: arms_of([T_ARBALETE, T_BOMBARDE, T_SALIERE, T_CLOCHE, T_PHARE, T_HERSE]), all_arms: true, ..b },

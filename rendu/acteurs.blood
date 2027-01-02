@@ -84,7 +84,9 @@ fn draw_tower(mut g: Game, i: u64, tr: f32, tg: f32, tb: f32) {
     blob(mut g.out, sx + 0.2 * g.zoom, sy + 0.05 * g.zoom, 1.25 * g.zoom, 0.7 * g.zoom, 0.0, 0.0, 0.0, 0.45)
     g.dz = h
     let base = view_dir(g, 0u64)
-    if t.kind == T_ARBALETE {
+    if t.kind == T_PALISSADE {
+        emit(mut g, M_PALISSADE, 0u64, base, sx, sy, k, tr * dr, tg * dr, tb, 1.0)
+    } else if t.kind == T_ARBALETE {
         emit(mut g, 12u64, 0u64, base, sx, sy, k, tr * dr, tg * dr, tb, 1.0)
         emit(mut g, 13u64, 0u64, ang_dir(t.aim - g.ydir.to_f32() * DSTEP), sx, sy, k, tr * dr, tg * dr, tb, 1.0)
     } else if t.kind == T_BOMBARDE {

@@ -31,7 +31,7 @@ fn tower_tick(mut g: Game, i: u64, dt: f32) {
     let y = t.cy.to_f32() + 0.5
     let th = g.hc[t.cy * N + t.cx]
     let mult = t_mult(g) * t_up(t)
-    if t_active(t.kind) || t.kind == T_RELIQUAIRE || g.tide - th > 0.3 {
+    if t_active(t.kind) || t.kind == T_RELIQUAIRE || t.kind == T_PALISSADE || g.tide - th > 0.3 {
         g.towers[i] = t
         if t.kind == T_CLOCHE && t.cd <= 0.0 && g.tide - th <= 0.3 {
             let r = t_reach(g, t)
