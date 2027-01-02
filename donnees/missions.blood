@@ -31,7 +31,7 @@ pub fn arms_of(ks: Vec<u64>) -> u64 {
 pub fn mission(i: u64) -> Scenario {
     let b = Scenario { waves: MISSION_WAVES, mission: i.to_i64(), scene: 0i64, walls: false }
     // Les deux missions a palissade : des noyes presses ou des tours comptees, que seul un trajet rallonge par des murs laisse le temps de battre.
-    if i == MISSION_WALL_A { return Scenario { scene: 5i64, walls: true, speed_pct: 120u64, max_towers: 7u64, all_arms: true, coins: 2300u64, start: 6u64, ..b } }
+    if i == MISSION_WALL_A { return Scenario { scene: 5i64, walls: true, speed_pct: 120u64, max_towers: 7u64, all_arms: true, coins: 2800u64, start: 6u64, ..b } }
     if i == MISSION_WALL_B { return Scenario { scene: 4i64, walls: true, max_towers: 8u64, all_arms: true, coins: 3300u64, start: 7u64, ..b } }
     match mission_old(i) {
         0u64 => Scenario { scene: 0i64, ..b },
