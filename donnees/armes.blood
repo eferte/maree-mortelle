@@ -24,7 +24,7 @@ pub const UNLOCK_KINDS: u64 = 16u64
 
 // Palissade : un mur qui ne tire pas. Son prix monte a chaque palissade deja posee.
 pub const WALL_BASE: u64 = 25u64
-pub const WALL_STEP: u64 = 15u64
+pub const WALL_STEP: u64 = 12u64
 
 // Ordre d'affichage dans l'arsenal : la palissade vient apres les quatre armes de depart.
 pub fn arm_at(i: u64) -> u64 { if i < 4u64 { i } else if i == 4u64 { T_PALISSADE } else { i - 1u64 } }

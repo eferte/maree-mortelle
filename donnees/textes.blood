@@ -118,7 +118,7 @@ pub fn t_stats(k: u64) -> str {
         13u64 => "328 par tir · cloue 1,6 s · un tir toutes les 2,4 s · portée 10,5",
         14u64 => "53 en zone, puis brûlure 29/s et lenteur 4 s · un tir toutes les 3,4 s · portée 9",
         15u64 => "145, puis saute sur 4 noyés voisins · un tir toutes les 1,6 s · portée 8",
-        _ => "Ne tire pas · +15 écus par mur déjà posé",
+        _ => "Ne tire pas · +12 écus par mur déjà posé",
     }
 }
 

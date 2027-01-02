@@ -429,6 +429,18 @@ test "palissade" {
         assert bord < N * N && g.towers[g.towers.len() - 1u64].bord
         sell(mut g, g.towers.len() - 1u64)
         assert g.blocked[bord] == B_BORD
+        // Impossible de fermer le dernier passage : on pose un mur partout ou le jeu l'accepte, et chaque point
+        // d'accostage garde son chemin jusqu'au batiment ; des poses ont bien ete refusees pour cela.
+        g.sc = scenario(MODE_SURVIE)
+        g.coins = 100000000u64
+        let refus = 0u64
+        for c in 0..(N * N) {
+            if can_build(g, T_PALISSADE, c) && !try_build(mut g, T_PALISSADE, c) { refus = refus + 1u64 }
+        }
+        assert refus > 0u64 && island_ok(g)
+        g.tide = sc_low(g.sc, 10u64)
+        flow(mut g)
+        for i in 0..g.landings.len() { assert i >= g.linked.len() || !g.linked[i] || g.dist[g.landings[i]] < INF }
         // Interdite en mission.
         g.sc = mission(0u64)
         assert !arm_allowed(g, T_PALISSADE) && arm_allowed(g, T_ARBALETE)
